@@ -1,0 +1,74 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}
+    {% if category %}{{ category.name }}{% else %}Products{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="hero text-center mt-3 position-relative overflow-hidden">
+    <div class="container position-relative z-index-1">
+        <h1 class="display-4 fw-bold">Welcome to TechStore</h1>
+        <p class="lead">Find the best tech gears at unbeatable prices.</p>
+    </div>
+</div>
+
+{% if not category %}
+<div class="alert alert-warning text-center fw-bold fs-5 shadow-sm mb-4 border-0" role="alert" style="background: linear-gradient(90deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); color: #d63384;">
+    🎉 Summer Offer! Get 10% Off on Selected Tech Products! ☀️
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="list-group shadow-sm">
+            <a href="{% url 'shop:product_list' %}" class="list-group-item list-group-item-action {% if not category %}active{% endif %}">
+                All Products
+            </a>
+            {% for c in categories %}
+                <a href="{{ c.get_absolute_url }}" class="list-group-item list-group-item-action {% if category.slug == c.slug %}active{% endif %}">
+                    {{ c.name }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <h2 class="mb-4">{% if category %}{{ category.name }}{% else %}All Products{% endif %}</h2>
+        <div class="row g-4">
+            {% for product in products %}
+                <div class="col-md-4">
+                    <div class="card h-100 product-card">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                        {% else %}
+                            <img src="https://via.placeholder.com/300x200?text=No+Image" class="card-img-top" alt="No image">
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold">
+                                <a href="{{ product.get_absolute_url }}" class="text-decoration-none text-dark">{{ product.name }}</a>
+                            </h5>
+                            <p class="card-text text-muted text-truncate">{{ product.description }}</p>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <div>
+                                    {% if product.discount_percentage > 0 %}
+                                        <span class="text-muted text-decoration-line-through me-2 small">${{ product.price }}</span>
+                                        <span class="h5 mb-0 text-danger fw-bold">${{ product.get_discounted_price }}</span>
+                                    {% else %}
+                                        <span class="h5 mb-0 text-primary fw-bold">${{ product.price }}</span>
+                                    {% endif %}
+                                </div>
+                                <a href="{{ product.get_absolute_url }}" class="btn btn-outline-primary btn-sm">View</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center my-5">
+                    <h3 class="text-muted">No products found in this category.</h3>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

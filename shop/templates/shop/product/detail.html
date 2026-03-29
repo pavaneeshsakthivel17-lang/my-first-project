@@ -1,0 +1,47 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="row mt-5">
+    <div class="col-md-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" class="card-img-top rounded p-3" style="height: auto; max-height: 500px; object-fit: contain;" alt="{{ product.name }}">
+            {% else %}
+                <img src="https://via.placeholder.com/600x400?text=No+Image" class="card-img-top rounded p-3" style="height: auto; max-height: 500px; object-fit: contain;" alt="No image">
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-6">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'shop:product_list' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+            </ol>
+        </nav>
+        
+        <h1 class="display-5 fw-bold mb-3">{{ product.name }}</h1>
+        
+        <div class="mb-4">
+            {% if product.discount_percentage > 0 %}
+                <span class="text-muted text-decoration-line-through display-6 me-3">${{ product.price }}</span>
+                <span class="text-danger fw-bold display-6">${{ product.get_discounted_price }}</span>
+                <span class="badge bg-danger ms-2 align-top">-{{ product.discount_percentage|floatformat:0 }}% Off</span>
+            {% else %}
+                <h2 class="text-primary fw-bold">${{ product.price }}</h2>
+            {% endif %}
+        </div>
+        
+        <p class="lead">{{ product.description }}</p>
+        
+        <form action="" method="post" class="mt-4">
+            <button type="submit" class="btn btn-primary btn-lg" {% if not product.available %}disabled{% endif %}>
+                {% if product.available %}Add to cart{% else %}Out of Stock{% endif %}
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
